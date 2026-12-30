@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: puffless-postgres
+    environment:
+      POSTGRES_DB: puffless
+      POSTGRES_USER: puffless
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - puffless_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U puffless -d puffless"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: puffless-api
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://puffless:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}@postgres:5432/puffless
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in your local .env}
+      ACCESS_TOKEN_TTL_MINUTES: 10080
+      AUTO_CREATE_TABLES: "false"
+      BACKEND_CORS_ORIGINS: http://127.0.0.1:4174
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8010:8000"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://127.0.0.1:8010
+    container_name: puffless-web
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4174:80"
+
+volumes:
+  puffless_postgres:

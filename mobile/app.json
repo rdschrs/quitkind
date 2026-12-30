@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Puffless",
+    "slug": "puffless",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "puffless",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.puffless.mvp"
+    },
+    "android": {
+      "package": "com.puffless.mvp"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-audio",
+      "expo-secure-store",
+      "expo-asset"
+    ]
+  }
+}

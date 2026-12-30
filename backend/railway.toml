@@ -1,0 +1,9 @@
+[build]
+builder = "DOCKERFILE"
+watchPatterns = ["/Dockerfile", "/pyproject.toml", "/alembic.ini", "/alembic/**", "/app/**", "/railway.toml"]
+
+[deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
